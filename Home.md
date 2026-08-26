@@ -1,1 +1,2 @@
-# # Welcome to the SmartPantry wiki!
+[[Modelo de dominio]]
+[[Arquitectura y despliegue]]
