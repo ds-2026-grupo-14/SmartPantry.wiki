@@ -1,4 +1,4 @@
-#Arquitectura Adoptada: Monolito en Capas
+# Arquitectura Adoptada: Monolito en Capas
 
 - El sistema se maneja bajo un solo repositorio de código, utiliza un único pipeline de integración y se ejecuta como un único backend desplegable.
 
