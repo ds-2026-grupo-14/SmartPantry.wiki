@@ -1,3 +1,24 @@
+- El sistema se maneja bajo un solo repositorio de código, utiliza un único pipeline de integración y se ejecuta como un único backend desplegable.
+
+- Aunque físicamente es una sola unidad, el código se divide en cuatro capas: Presentación, Aplicación, Dominio e Infraestructura.
+
+Distribución de responsabilidades:
+- Application: Controla la ejecución de los casos de uso.
+
+- Domain: Es donde se guardan los modelos y reglas de negocios.
+
+- EntityFrameworkCore: Resuelve el acceso a la base de datos y la persistencia.
+
+- HttpApi/Host: Expone la API para la comunicación con el exterior.
+
+- Angular: Se encarga de implementar la interfaz gráfica para el usuario final.
+
+- No estamos utilizando una arquitectura distribuida basada en microservicios, ni dividimos el sistema en módulos que se desplieguen de forma independiente.
+
+- Al mantener un enfoque monolítico, reducimos la complejidad técnica, lo que nos facilita las tareas de desarrollo, pruebas y despliegue durante la cursada.
+
+- El mayor problema que presenta es el posible acoplamiento interno. Si no trabajamos coordinados, respetando los límites y las responsabilidades de cada capa, el código perderá su separación lógica y será difícil de mantener.
+
 # Diagrama de Despliegue Conceptual - Despensa Inteligente
 
 ```mermaid
