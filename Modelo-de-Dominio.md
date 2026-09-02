@@ -112,3 +112,11 @@ classDiagram
         }
     }
 ```
+# Invariantes del Modelo de Dominio - Despensa Inteligente
+
+* La cantidad de un ítem no puede ser negativa.
+* Solo el propietario puede modificar su despensa.
+* Un ítem activo no se duplica dentro de la misma despensa.
+* Cada ítem de despensa pertenece a un único usuario.
+* Un producto interno se identifica de manera única por su código de barras externo cuando dicho código existe.
+* Una advertencia se genera sólo con información disponible en el producto.
