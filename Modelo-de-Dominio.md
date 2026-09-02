@@ -112,7 +112,7 @@ classDiagram
         }
     }
 ```
-# Invariantes del Modelo de Dominio - Despensa Inteligente
+# Invariantes del Modelo de Dominio
 
 * La cantidad de un ítem no puede ser negativa.
 * Solo el propietario puede modificar su despensa.
