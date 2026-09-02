@@ -40,6 +40,7 @@ flowchart TD
     ServidorApp --> ServidorBD
     ServidorApp -- "HTTPS" --> OpenFoodFacts
 ```
+# Diagrama UML de componentes
 ```mermaid
 flowchart TD
     subgraph Frontend
