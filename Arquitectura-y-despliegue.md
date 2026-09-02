@@ -2,7 +2,6 @@
 
 - Aunque físicamente es una sola unidad, el código se divide en cuatro capas: Presentación, Aplicación, Dominio e Infraestructura.
 
-Distribución de responsabilidades:
 - Application: Controla la ejecución de los casos de uso.
 
 - Domain: Es donde se guardan los modelos y reglas de negocios.
