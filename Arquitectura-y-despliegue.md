@@ -1,3 +1,5 @@
+#Arquitectura Adoptada: Monolito en Capas
+
 - El sistema se maneja bajo un solo repositorio de código, utiliza un único pipeline de integración y se ejecuta como un único backend desplegable.
 
 - Aunque físicamente es una sola unidad, el código se divide en cuatro capas: Presentación, Aplicación, Dominio e Infraestructura.
