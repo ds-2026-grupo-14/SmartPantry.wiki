@@ -38,3 +38,26 @@ flowchart TD
     ServidorApp --> ServidorBD
     ServidorApp -- "HTTPS" --> OpenFoodFacts
 ```
+```mermaid
+flowchart TD
+    subgraph Frontend
+        UI["Angular"]
+    end
+
+    subgraph Backend
+        API["HttpApi / Host"]
+        APP["Application"]
+        DOM["Domain"]
+        EF["EntityFrameworkCore"]
+    end
+
+    DB[("Base de Datos")]
+    OFF(("Open Food Facts"))
+
+    UI -->|Peticiones HTTP| API
+    API -->|Coordina casos de uso| APP
+    APP -->|Contiene modelo y reglas| DOM
+    EF -.->|Resuelve persistencia| DOM
+    EF -->|Lectura / Escritura| DB
+    APP -->|Consultas REST| OFF
+```
