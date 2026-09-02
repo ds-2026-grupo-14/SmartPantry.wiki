@@ -122,3 +122,24 @@ namespace Servicios_de_Dominio {
 * Cada ítem de despensa pertenece a un único usuario.
 * Un producto interno se identifica de manera única por su código de barras externo cuando dicho código existe.
 * Una advertencia se genera sólo con información disponible en el producto.
+
+# Diagrama de Despliegue Conceptual - Despensa Inteligente
+
+```mermaid
+flowchart TD
+    %% Nodos de despliegue
+    Navegador["Dispositivo / Navegador del usuario"]
+    
+    ServidorApp["Servidor de Aplicación
+(ASP.NET Core y ABP)"]
+    
+    ServidorBD[("Servidor de Base de Datos")]
+    
+    OpenFoodFacts["Open Food Facts
+(Sistema Externo)"]
+
+    %% Conexiones
+    Navegador -- "HTTPS" --> ServidorApp
+    ServidorApp --> ServidorBD
+    ServidorApp -- "HTTPS" --> OpenFoodFacts
+```
