@@ -1,1 +1,1 @@
-En construccion
+- https://github.com/ds-2026-grupo-14/SmartPantry/wiki/Arquitectura-y-despliegue
