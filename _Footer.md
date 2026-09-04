@@ -1,1 +1,1 @@
-- https://github.com/ds-2026-grupo-14/SmartPantry/wiki/Arquitectura-y-despliegue
+Esta es la Wiki de SmartPantry. Aquí se documentan las decisiones de diseño, el modelo de dominio y la arquitectura del sistema.
