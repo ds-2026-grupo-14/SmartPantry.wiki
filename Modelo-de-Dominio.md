@@ -120,3 +120,12 @@ classDiagram
 * Cada ítem de despensa pertenece a un único usuario.
 * Un producto interno se identifica de manera única por su código de barras externo cuando dicho código existe.
 * Una advertencia se genera sólo con información disponible en el producto.
+
+# Operaciones Principales
+
+* agregarItemADespensa
+* actualizarCantidadItem
+* eliminarItem
+* registrarUsuario
+* configurarPreferencias
+* verificarAdvertencias
