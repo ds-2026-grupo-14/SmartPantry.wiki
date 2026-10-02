@@ -42,4 +42,31 @@ flowchart TD
 ```
 # Diagrama UML de componentes
 ```mermaid
+flowchart TD
+    subgraph Frontend
+        UI["Angular UI"]
+    end
+
+    subgraph Backend ["Backend (Monolith ASP.NET Core & ABP)"]
+        API["HttpApi / Host"]
+        APP["Application"]
+        WORKER["Workers: ExpirationWarningWorker"]
+        DOM["Domain (PantryExpirationManager)"]
+        EF["EntityFrameworkCore"]
+    end
+
+    OFF(("Open Food Facts API"))
+    DB[("SQL Server Database")]
+
+    UI -->|HTTP Requests| API
+    API -->|Coordinates use cases| APP
+    
+    APP ---->|Contains domain rules| DOM
+    APP ---->|REST Queries| OFF
+    
+    WORKER -->|Runs every 12h| DOM
+    WORKER -.->|Creates UoW / Scope| EF
+    
+    EF -.->|Persistence mapper| DOM
+    EF ---->|Read / Write| DB
 ```
