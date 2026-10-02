@@ -42,27 +42,4 @@ flowchart TD
 ```
 # Diagrama UML de componentes
 ```mermaid
-flowchart TD
-    subgraph Frontend
-        UI["Angular"]
-    end
-
-    subgraph Backend
-        API["HttpApi / Host"]
-        APP["Application"]
-        DOM["Domain"]
-        EF["EntityFrameworkCore"]
-    end
-
-    OFF(("Open Food Facts"))
-    DB[("Base de Datos")]
-
-    UI -->|Peticiones HTTP| API
-    API -->|Coordina casos de uso| APP
-    
-    APP ---->|Contiene modelo y reglas| DOM
-    APP ---->|Consultas REST| OFF
-    
-    EF -.->|Resuelve persistencia| DOM
-    EF ---->|Lectura / Escritura| DB
 ```
