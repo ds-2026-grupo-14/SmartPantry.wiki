@@ -2,66 +2,81 @@
 
 ```mermaid
 classDiagram
-    namespace Aggregate_Perfil_Usuario {
-        class Usuario {
+    namespace Aggregate_User_Profile {
+        class User {
             <<AggregateRoot>>
         }
-        class Preferencia {
+        class Preference {
             <<Entity>>
         }
-        class AlergenoVigilado {
+        class MonitoredAllergen {
             <<ValueObject>>
         }
-        class IngredienteVigilado {
+        class MonitoredIngredient {
             <<ValueObject>>
         }
     }
     
-    Usuario "1" *-- "*" Preferencia
-    Preferencia *-- "*" AlergenoVigilado
-    Preferencia *-- "*" IngredienteVigilado
+    User "1" *-- "*" Preference
+    Preference *-- "*" MonitoredAllergen
+    Preference *-- "*" MonitoredIngredient
 
-    namespace Aggregate_Despensa {
-        class Despensa {
+    namespace Aggregate_Pantry {
+        class Pantry {
             <<AggregateRoot>>
         }
-        class ItemDespensa {
+        class PantryItem {
+            <<AggregateRoot/Entity>>
+            +Guid UserId
+            +Guid ProductId
+            +PantryItemState State
+            +DateTime? ExpirationDate
+        }
+        class PantryItemWarning {
+            <<AggregateRoot/Entity>>
+            +Guid PantryItemId
+            +string WarningType
+            +string Message
+            +bool IsActive
+        }
+        class PantryItemState {
+            <<Enumeration>>
+            Active
+            Consumed
+            Discarded
+        }
+        class PrivateNote {
             <<Entity>>
         }
-        class NotaPrivada {
-            <<Entity>>
-        }
-        class Cantidad {
+        class Quantity {
             <<ValueObject>>
         }
-        class Unidad {
-            <<ValueObject>>
-        }
-        class FechaVencimiento {
+        class Unit {
             <<ValueObject>>
         }
     }
     
-    Despensa "1" *-- "*" ItemDespensa
-    ItemDespensa *-- "1" Cantidad
-    ItemDespensa *-- "1" Unidad
-    ItemDespensa *-- "0..1" FechaVencimiento
-    ItemDespensa "1" *-- "*" NotaPrivada
+    Pantry "1" *-- "*" PantryItem
+    PantryItem *-- "1" Quantity
+    PantryItem *-- "1" Unit
+    PantryItem "1" *-- "*" PrivateNote
+    PantryItem "1" *-- "*" PantryItemWarning : generates
+    PantryItem *-- "1" PantryItemState
 
-    namespace Aggregate_Producto_Interno {
-        class Producto {
+    namespace Aggregate_Internal_Product {
+        class Product {
             <<AggregateRoot>>
         }
-        class CodigoBarras {
+        class Barcode {
             <<ValueObject>>
         }
-        class Categoria {
+        class Category {
             <<ValueObject>>
         }
-        class Ingrediente {
+        class Ingredient {
             <<ValueObject>>
         }
-        class Alergeno {
+        class Allergen {
             <<ValueObject>>
         }
         class NutriScore {
@@ -69,48 +84,58 @@ classDiagram
         }
     }
     
-    Producto *-- "1" CodigoBarras
-    Producto *-- "*" Categoria
-    Producto *-- "*" Ingrediente
-    Producto *-- "*" Alergeno
-    Producto *-- "0..1" NutriScore
+    Product *-- "1" Barcode
+    Product *-- "*" Category
+    Product *-- "*" Ingredient
+    Product *-- "*" Allergen
+    Product *-- "0..1" NutriScore
 
-    %% Relaciones entre Aggregates
-    Despensa "1" --> "1" Usuario : pertenece a
-    ItemDespensa "*" --> "1" Producto : referencia a
+    %% Relationships between Aggregates
+    Pantry "1" --> "1" User : belongs to
+    PantryItem "*" --> "1" Product : references
 
-    namespace Repositorios {
-        class UsuarioRepository {
+    namespace Repositories {
+        class UserRepository {
             <<Repository>>
         }
-        class DespensaRepository {
+        class PantryRepository {
             <<Repository>>
         }
-        class ProductoRepository {
+        class ProductRepository {
             <<Repository>>
         }
     }
 
-    namespace Servicios_Aplicacion {
-        class AutenticacionAppService {
+    namespace Application_Services {
+        class AuthenticationAppService {
             <<ApplicationService>>
         }
-        class PerfilAppService {
+        class ProfileAppService {
             <<ApplicationService>>
         }
-        class ProductoAppService {
+        class ProductAppService {
             <<ApplicationService>>
         }
-        class DespensaAppService {
+        class PantryAppService {
             <<ApplicationService>>
+        }
+        class ExpirationWarningWorker {
+            <<AsyncPeriodicBackgroundWorkerBase>>
+            +DoWorkAsync()
         }
     }
 
-    namespace Servicios_Dominio {
-        class ServicioDeAdvertenciasNutricionales {
+    namespace Domain_Services {
+        class NutritionalWarningService {
             <<DomainService>>
         }
+        class PantryExpirationManager {
+            <<DomainService>>
+            +ProcessExpirationsAsync()
+        }
     }
+
+    ExpirationWarningWorker --> PantryExpirationManager : executes periodically
 ```
 # Invariantes del Modelo de Dominio
 
@@ -120,12 +145,15 @@ classDiagram
 * Cada ítem de despensa pertenece a un único usuario.
 * Un producto interno se identifica de manera única por su código de barras externo cuando dicho código existe.
 * Una advertencia se genera sólo con información disponible en el producto.
+* Para cada combinación de PantryItemId y WarningType, solo puede existir una única alerta en la base de datos (garantizado por el índice único IX_PantryItemWarnings_PantryItemId_WarningType).
+* Un ítem en estado Consumed o Discarded, o cuya fecha de vencimiento supere el umbral configurado, deshabilita la alerta asignando IsActive = false. Si el ítem vuelve a estar en umbral de riesgo, IsActive se reactiva a true.
 
 # Operaciones Principales
 
-* agregarItemADespensa
-* actualizarCantidadItem
-* eliminarItem
-* registrarUsuario
-* configurarPreferencias
-* verificarAdvertencias
+* addPantryItem
+* updateItemQuantity
+* deletePantryItem
+* registerUser
+* configurePreferences
+* verifyNutritionalWarnings
+* evaluateAndGenerateExpirationWarnings
