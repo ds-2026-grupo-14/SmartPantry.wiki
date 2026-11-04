@@ -1,72 +1,58 @@
-# Arquitectura Adoptada: Monolito en Capas
+## Arquitectura Adoptada: Monolito en Capas (ABP Application Layered)
 
-- El sistema se maneja bajo un solo repositorio de código, utiliza un único pipeline de integración y se ejecuta como un único backend desplegable.
+El sistema adopta una arquitectura de monolito en capas basada en la plantilla ABP Application (Layered):
 
-- Aunque físicamente es una sola unidad, el código se divide en cuatro capas: Presentación, Aplicación, Dominio e Infraestructura.
+* **Backend Unificado:** El sistema se mantiene bajo un único repositorio de código, un solo pipeline de integración continua (CI) y se compila como un único backend desplegable (`HttpApi.Host`).
+* **Separación de Responsabilidades:**
+  * **Presentación (Angular):** Implementa la interfaz de usuario en el navegador y consume la API vía HTTPS.
+  * **HttpApi / Host:** Expone los endpoints REST y gestiona la configuración de Swagger y autenticación.
+  * **Application:** Coordina casos de uso, valida DTOs de entrada y orquesta el flujo sin lógica de negocio propia.
+  * **Domain:** Contiene las entidades, objetos de valor, agregados, reglas de negocio e invariantes.
+  * **EntityFrameworkCore:** Resuelve el mapeo objeto-relacional (ORM) y la persistencia hacia SQL Server.
+* **Alcance:** No se implementan microservicios ni módulos distribuidos de despliegue independiente.
+* **Ventaja Principal:** Reduce la sobrecarga técnica y operativa, simplificando las pruebas, la compilación y la entrega durante la cursada.
+* **Riesgo y Mitigación:** El acoplamiento interno. Se mitiga respetando los límites de capas mediante interfaces, evitando que la presentación o la aplicación accedan directamente a la base de datos sin pasar por el dominio.
 
-- Application: Controla la ejecución de los casos de uso.
+---
 
-- Domain: Es donde se guardan los modelos y reglas de negocios.
-
-- EntityFrameworkCore: Resuelve el acceso a la base de datos y la persistencia.
-
-- HttpApi/Host: Expone la API para la comunicación con el exterior.
-
-- Angular: Se encarga de implementar la interfaz gráfica para el usuario final.
-
-- No estamos utilizando una arquitectura distribuida basada en microservicios, ni dividimos el sistema en módulos que se desplieguen de forma independiente.
-
-- Al mantener un enfoque monolítico, reducimos la complejidad técnica, lo que nos facilita las tareas de desarrollo, pruebas y despliegue durante la cursada.
-
-- El mayor problema que presenta es el posible acoplamiento interno. Si no trabajamos coordinados, respetando los límites y las responsabilidades de cada capa, el código perderá su separación lógica y será difícil de mantener.
-
-# Diagrama de Despliegue Conceptual - Despensa Inteligente
+## Diagrama UML de Componentes
 
 ```mermaid
 flowchart TD
-    %% Nodos de despliegue
-    Navegador["Dispositivo / Navegador del usuario"]
-    
-    ServidorApp["Servidor de Aplicación
-(ASP.NET Core y ABP)"]
-    
-    ServidorBD[("Servidor de Base de Datos")]
-    
-    OpenFoodFacts["Open Food Facts
-(Sistema Externo)"]
-
-    %% Conexiones
-    Navegador -- "HTTPS" --> ServidorApp
-    ServidorApp --> ServidorBD
-    ServidorApp -- "HTTPS" --> OpenFoodFacts
-```
-# Diagrama UML de componentes
-```mermaid
-flowchart TD
-    subgraph Frontend
+    subgraph Frontend ["Frontend (Cliente SPA)"]
         UI["Angular UI"]
     end
 
-    subgraph Backend ["Backend (Monolith ASP.NET Core & ABP)"]
+    subgraph Backend ["Backend (Monolito ASP.NET Core & ABP)"]
         API["HttpApi / Host"]
-        APP["Application"]
-        WORKER["Workers: ExpirationWarningWorker"]
-        DOM["Domain (PantryExpirationManager)"]
-        EF["EntityFrameworkCore"]
+        APP["Application Layer"]
+        WORKER["Background Workers"]
+        DOM["Domain Layer"]
+        EF["EntityFrameworkCore Layer"]
     end
 
     OFF(("Open Food Facts API"))
     DB[("SQL Server Database")]
 
-    UI -->|HTTP Requests| API
-    API -->|Coordinates use cases| APP
-    
-    APP ---->|Contains domain rules| DOM
-    APP ---->|REST Queries| OFF
-    
-    WORKER -->|Runs every 12h| DOM
-    WORKER -.->|Creates UoW / Scope| EF
-    
-    EF -.->|Persistence mapper| DOM
-    EF ---->|Read / Write| DB
+    UI -->|HTTPS / REST| API
+    API -->|Ejecuta Casos de Uso| APP
+    APP -->|Consulta Catálogo| OFF
+    APP -->|Aplica Reglas de Negocio| DOM
+    WORKER -->|Ejecuta Procesos Periódicos| DOM
+    APP -->|Usa Repositorios| EF
+    WORKER -->|Crea Unidad de Trabajo| EF
+    EF -->|Lectura / Escritura SQL| DB
+```
+# Diagrama de Despliegue Conceptual - Despensa Inteligente
+
+```mermaid
+flowchart TD
+    Navegador["Dispositivo / Navegador del Usuario\n(Cliente Web)"]
+    ServidorApp["Servidor de Aplicación\n(ASP.NET Core & ABP Host)"]
+    ServidorBD[("Servidor de Base de Datos\n(SQL Server)")]
+    OpenFoodFacts["Ecosistema Open Food Facts\n(API Externa v3)"]
+
+    Navegador -- "HTTPS" --> ServidorApp
+    ServidorApp -- "TCP / Cadena Local" --> ServidorBD
+    ServidorApp -- "HTTPS / REST" --> OpenFoodFacts
 ```
