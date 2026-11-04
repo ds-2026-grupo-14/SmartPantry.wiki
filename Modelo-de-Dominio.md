@@ -23,137 +23,210 @@
 
 ## Diagrama Conceptual de Clases
 
+
+
 ```mermaid
 classDiagram
-    namespace Aggregate_User_Profile {
-        class User {
-            <<AggregateRoot>>
+
+    namespace ABP_Domain_Base {
+        class BasicAggregateRoot_Guid {
+            <<abstract>>
+            +Id : Guid
         }
-        class Preference {
-            <<Entity>>
+
+        class CreationAuditedAggregateRoot_Guid {
+            <<abstract>>
+            +Id : Guid
+            +CreationTime : DateTime
+            +CreatorId : Nullable~Guid~
+            +ConcurrencyStamp : String
         }
-        class MonitoredAllergen {
-            <<ValueObject>>
+
+        class AuditedAggregateRoot_Guid {
+            <<abstract>>
+            +LastModificationTime : Nullable~DateTime~
+            +LastModifierId : Nullable~Guid~
         }
-        class MonitoredIngredient {
-            <<ValueObject>>
+
+        class DomainService {
+            <<abstract>>
+        }
+
+        class IdentityUser {
+            -userName : String
+            -email : String
+            -name : Nullable~String~
+            -surname : Nullable~String~
+            -isActive : Boolean
+            -isDeleted : Boolean
         }
     }
 
-    User "1" *-- "*" Preference
-    Preference *-- "*" MonitoredAllergen
-    Preference *-- "*" MonitoredIngredient
+    namespace SmartPantry_Domain_Shared {
+        class ItemCategory {
+            <<enumeration>>
+            Undefined
+            Dairy
+            Bakery
+            Beverages
+            CannedGoods
+            DryGoods
+            FruitsAndVegetables
+            MeatAndFish
+            Snacks
+            Condiments
+            Frozen
+            Cleaning
+            Other
+        }
 
-    namespace Aggregate_Pantry {
-        class Pantry {
-            <<AggregateRoot>>
-        }
-        class PantryItem {
-            <<Entity>>
-            +Guid UserId
-            +Guid ProductId
-            +PantryItemState State
-            +DateTime ExpirationDate
-        }
-        class PantryItemWarning {
-            <<Entity>>
-            +Guid PantryItemId
-            +string WarningType
-            +string Message
-            +bool IsActive
-        }
         class PantryItemState {
-            <<Enumeration>>
+            <<enumeration>>
             Active
             Consumed
             Discarded
         }
-        class PrivateNote {
-            <<Entity>>
-        }
-        class Quantity {
-            <<ValueObject>>
-        }
-        class Unit {
-            <<ValueObject>>
+
+        class DietaryVerificationStatus {
+            <<enumeration>>
+            Compatible
+            Warning
+            Unverifiable
+            NotConfigured
         }
     }
 
-    Pantry "1" *-- "*" PantryItem
-    PantryItem *-- "1" Quantity
-    PantryItem *-- "1" Unit
-    PantryItem "1" *-- "*" PrivateNote
-    PantryItem "1" *-- "*" PantryItemWarning : generates
-    PantryItem *-- "1" PantryItemState
-
-    namespace Aggregate_Internal_Product {
+    namespace SmartPantry_Domain {
         class Product {
-            <<AggregateRoot>>
+            -barcode : String
+            -name : String
+            -category : ItemCategory
+            -brand : Nullable~String~
+            -quantity : Nullable~String~
+            -ingredients : Nullable~String~
+            -allergens : Nullable~String~
+            -externalCategories : Nullable~String~
+            -imageUrl : Nullable~String~
+            -nutriScore : Nullable~String~
+            -novaGroup : Nullable~Int32~
+            #Product()
+            +Product(id : Guid, barcode : String, name : String, category : ItemCategory, brand : Nullable~String~, quantity : Nullable~String~, ingredients : Nullable~String~, allergens : Nullable~String~)
+            +Update(name : String, category : ItemCategory, brand : Nullable~String~, quantity : Nullable~String~, ingredients : Nullable~String~, allergens : Nullable~String~) void
+            +SetBarcode(barcode : String) void
+            +SetName(name : String) void
+            +SetCategory(category : ItemCategory) void
+            +SetBrand(brand : Nullable~String~) void
+            +SetQuantity(quantity : Nullable~String~) void
+            +SetIngredients(ingredients : Nullable~String~) void
+            +SetAllergens(allergens : Nullable~String~) void
+            +SetNutritionalMetadata(imageUrl : Nullable~String~, nutriScore : Nullable~String~, novaGroup : Nullable~Int32~, externalCategories : Nullable~String~) void
         }
-        class Barcode {
-            <<ValueObject>>
-        }
-        class Category {
-            <<ValueObject>>
-        }
-        class Ingredient {
-            <<ValueObject>>
-        }
-        class Allergen {
-            <<ValueObject>>
-        }
-        class NutriScore {
-            <<ValueObject>>
-        }
-    }
 
-    Product *-- "1" Barcode
-    Product *-- "*" Category
-    Product *-- "*" Ingredient
-    Product *-- "*" Allergen
-    Product *-- "0..1" NutriScore
+        class PantryItem {
+            -userId : Guid
+            -productId : Guid
+            -state : PantryItemState
+            -expirationDate : Nullable~DateTime~
+            -quantity : Nullable~Decimal~
+            -unit : Nullable~String~
+            -privateNotes : Nullable~String~
+            #PantryItem()
+            +PantryItem(id : Guid, userId : Guid, productId : Guid, expirationDate : Nullable~DateTime~, state : PantryItemState, quantity : Nullable~Decimal~, unit : Nullable~String~, privateNotes : Nullable~String~)
+            +SetExpirationDate(expirationDate : Nullable~DateTime~) void
+            +SetQuantity(quantity : Nullable~Decimal~) void
+            +SetUnit(unit : Nullable~String~) void
+            +SetPrivateNotes(notes : Nullable~String~) void
+            +Consume() void
+            +Discard() void
+            +SetActive() void
+        }
 
-    Pantry "1" --> "1" User : belongs to
-    PantryItem "*" --> "1" Product : references
+        class PantryItemWarning {
+            -pantryItemId : Guid
+            -warningType : String
+            -message : String
+            -isActive : Boolean
+            #PantryItemWarning()
+            +PantryItemWarning(id : Guid, pantryItemId : Guid, warningType : String, message : String, isActive : Boolean)
+            +UpdateMessage(message : String) void
+            +Deactivate() void
+            +Reactivate(message : String) void
+        }
 
-    namespace Repositories {
-        class UserRepository {
-            <<Repository>>
+        class UserDietaryPreference {
+            -userId : Guid
+            -watchedTerms : String
+            -showAlertsOnScreen : Boolean
+            #UserDietaryPreference()
+            +UserDietaryPreference(id : Guid, userId : Guid, watchedTerms : IEnumerable~String~, showAlertsOnScreen : Boolean)
+            +GetWatchedTermsList() IReadOnlyList~String~
+            +SetWatchedTerms(terms : IEnumerable~String~) void
+            +SetShowAlertsOnScreen(show : Boolean) void
         }
-        class PantryRepository {
-            <<Repository>>
-        }
-        class ProductRepository {
-            <<Repository>>
-        }
-    }
 
-    namespace Application_Services {
-        class AuthenticationAppService {
-            <<ApplicationService>>
+        class ExternalApiCallLog {
+            -operationType : String
+            -outcomeStatus : String
+            -httpStatusCode : Nullable~Int32~
+            -durationMs : Int32
+            -queryTermLength : Int32
+            #ExternalApiCallLog()
+            +ExternalApiCallLog(id : Guid, operationType : String, outcomeStatus : String, httpStatusCode : Nullable~Int32~, durationMs : Int32, queryTermLength : Int32)
         }
-        class ProfileAppService {
-            <<ApplicationService>>
-        }
-        class ProductAppService {
-            <<ApplicationService>>
-        }
-        class PantryAppService {
-            <<ApplicationService>>
-        }
-        class ExpirationWarningWorker {
-            <<ApplicationService>>
-        }
-    }
 
-    namespace Domain_Services {
-        class NutritionalWarningService {
-            <<DomainService>>
+        class DietaryEvaluationResult {
+            +Status : DietaryVerificationStatus
+            +MatchedTerms : IReadOnlyList~String~
         }
+
         class PantryExpirationManager {
-            <<DomainService>>
+            -_pantryItemRepository : IRepository~PantryItem~
+            -_productRepository : IRepository~Product~
+            -_warningRepository : IRepository~PantryItemWarning~
+            -_guidGenerator : IGuidGenerator
+            +GetArgentinaLocalDate() DateTime
+            +GetThresholdDays(category : ItemCategory) Int32
+            +ProcessExpirationsAsync(referenceLocalDate : Nullable~DateTime~, cancellationToken : CancellationToken) Task~Int32~
+            -UpsertWarningAsync(pantryItemId : Guid, existingWarning : Nullable~PantryItemWarning~, message : String, cancellationToken : CancellationToken) Task
+        }
+
+        class DietaryWarningManager {
+            -_warningRepository : IRepository~PantryItemWarning~
+            -_guidGenerator : IGuidGenerator
+            +Evaluate(ingredients : Nullable~String~, allergens : Nullable~String~, preference : Nullable~UserDietaryPreference~) DietaryEvaluationResult
+            +SyncItemDietaryWarningAsync(item : PantryItem, product : Product, preference : Nullable~UserDietaryPreference~) Task
+            +NormalizeForComparison(value : Nullable~String~) String
         }
     }
+
+    CreationAuditedAggregateRoot_Guid <|-- AuditedAggregateRoot_Guid
+    BasicAggregateRoot_Guid <|-- Product
+    AuditedAggregateRoot_Guid <|-- PantryItem
+    AuditedAggregateRoot_Guid <|-- PantryItemWarning
+    AuditedAggregateRoot_Guid <|-- UserDietaryPreference
+    CreationAuditedAggregateRoot_Guid <|-- ExternalApiCallLog
+    DomainService <|-- PantryExpirationManager
+    DomainService <|-- DietaryWarningManager
+
+    IdentityUser "1" *-- "0..1" UserDietaryPreference : dietaryPreference
+    IdentityUser "1" --> "0..*" PantryItem : ownedItems
+    IdentityUser "0..1" --> "0..*" ExternalApiCallLog : triggeredLogs
+
+    PantryItem "0..*" --> "1" Product : referencedProduct
+    PantryItem "1" *-- "0..2" PantryItemWarning : warnings
+
+    Product --> "1" ItemCategory : category
+    PantryItem --> "1" PantryItemState : state
+    DietaryEvaluationResult --> "1" DietaryVerificationStatus : status
+
+    PantryExpirationManager ..> PantryItem : evaluates
+    PantryExpirationManager ..> Product : readsCategory
+    PantryExpirationManager ..> PantryItemWarning : upsertsExpirationWarning
+
+    DietaryWarningManager ..> UserDietaryPreference : contrastsWatchedTerms
+    DietaryWarningManager ..> Product : inspectsIngredientsAndAllergens
+    DietaryWarningManager ..> PantryItemWarning : syncsDietaryWarning
+    DietaryWarningManager ..> DietaryEvaluationResult : produces
 ```
 # Invariantes del Modelo de Dominio
 
